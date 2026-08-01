@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airbeats - Premium Music Streaming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060608;
+      --surface: rgba(255,255,255,0.04);
+      --surface-hover: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.08);
+      --accent: #a855f7;
+      --accent-2: #ec4899;
+      --accent-glow: rgba(168,85,247,0.25);
+      --text: #f8f8f8;
+      --text-2: rgba(255,255,255,0.5);
+      --text-3: rgba(255,255,255,0.25);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px; /* Space for audio player */
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Typography */
+    h1, h2, h3, .hero-font { font-family: 'Syne', sans-serif; }
+    h1, h2, h3 { letter-spacing: -0.02em; }
+
+    /* Ambient Blobs */
+    body::before, body::after, .blob-3 {
+      position: fixed; border-radius: 50%; filter: blur(120px);
+      pointer-events: none; z-index: 0; animation: drift 18s ease-in-out infinite;
+    }
+    body::before { width: 600px; height: 600px; background: #1a0533; top: -200px; left: -100px; }
+    body::after  { width: 500px; height: 500px; background: #0d0030; top: 40%; right: -150px; animation-delay: -6s; }
+    .blob-3      { width: 400px; height: 400px; background: #2d0020; bottom: 100px; left: 30%; animation-delay: -12s; }
+    @keyframes drift {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(30px,-40px) scale(1.05); }
+      66%      { transform: translate(-20px, 20px) scale(0.97); }
+    }
+
+    /* Layout */
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 64px;
+      background: rgba(6,6,8,0.7);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+    }
+    .nav-content { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-bar {
+      flex: 1;
+      max-width: 500px;
+      margin: 0;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid transparent;
+      padding: 10px 20px;
+      border-radius: 100px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--text-2); }
+    .search-input:focus { 
+      outline: none; 
+      border-color: rgba(168,85,247,0.6); 
+      box-shadow: 0 0 0 3px rgba(168,85,247,0.15); 
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* Hero */
+    .hero { padding: 80px 0 40px; text-align: center; }
+    .hero h1 { 
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; 
+      font-size: clamp(40px, 7vw, 80px); 
+      line-height: 1.0; 
+      letter-spacing: -0.03em; 
+      margin-bottom: 16px; 
+    }
+    .grad-text {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { 
+      color: var(--text-2); 
+      max-width: 480px; 
+      margin: 0 auto 32px; 
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+    }
+    .hero-search { max-width: 600px; margin: 0 auto; position: relative; }
+    .hero-search input { 
+      height: 56px; 
+      font-size: 16px; 
+      padding: 0 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Search History */
+    .search-history { display: flex; gap: 8px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+    .history-chip {
+      background: rgba(255,255,255,0.06);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-chip:hover { background: var(--accent); border-color: var(--accent); color: var(--text); }
+    .chip-close { font-size: 14px; opacity: 0.6; }
+
+    /* Sections */
+    .section { margin-bottom: 48px; position: relative; z-index: 1; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+    .browse-all { 
+      font-family: 'DM Sans', sans-serif; 
+      font-weight: 500; 
+      font-size: 12px; 
+      color: var(--text-3); 
+      text-transform: uppercase; 
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .browse-all:hover { color: var(--text); }
+
+    /* Horizontal Scroll */
+    .scroll-row {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-row::-webkit-scrollbar { display: none; }
+    .scroll-row { scrollbar-width: none; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--radius-md);
+      transition: background 0.3s ease, transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+      cursor: pointer;
+      min-width: 180px;
+      width: 180px;
+      scroll-snap-align: start;
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      background: var(--surface-hover);
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(168,85,247,0.2);
+    }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    }
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #1a1a1a;
+      transition: transform 0.4s ease;
+    }
+    .card:hover img { transform: scale(1.05); }
+    
+    .card-info {
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .card-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-subtitle { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+
+    /* Play Button Overlay */
+    .play-overlay {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      transform: translateY(10px) scale(0.8);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .card:hover .play-overlay { opacity: 1; transform: translateY(0) scale(1); }
+    .play-overlay svg { width: 18px; height: 18px; fill: white; }
+
+    /* Rating Badge */
+    .rating-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+
+    /* Skeletons */
+    .skeleton {
+      background: rgba(255,255,255,0.05);
+      animation: pulse 1.8s ease-in-out infinite;
+      border-radius: 4px;
+    }
+    .skeleton-card { 
+      min-width: 180px; 
+      width: 180px; 
+      height: 240px; 
+      background: var(--surface); 
+      border-radius: var(--radius-md); 
+      padding: 0; 
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .skeleton-img { width: 100%; height: 180px; border-radius: 0; margin-bottom: 0; }
+    .skeleton-line { height: 10px; width: 80%; margin: 10px 12px; }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+    /* Song Detail Page */
+    .detail-bg {
+      position: fixed;
+      top: -10%;
+      left: -10%;
+      width: 120%;
+      height: 120%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(80px) brightness(0.25) saturate(1.5);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .detail-container { max-width: 680px; margin: 40px auto; }
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .detail-cover { 
+      width: 200px; 
+      height: 200px; 
+      object-fit: cover; 
+      border-radius: 20px; 
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7); 
+      margin-bottom: 24px;
+    }
+    .detail-artist { 
+      color: var(--text-2); 
+      letter-spacing: 0.1em; 
+      text-transform: uppercase; 
+      font-size: 12px; 
+      font-family: 'DM Sans', sans-serif; 
+      margin-bottom: 8px; 
+      font-weight: 500;
+    }
+    .detail-card h1 { 
+      font-family: 'Syne', sans-serif; 
+      font-weight: 700; 
+      font-size: 28px; 
+      margin-bottom: 12px; 
+    }
+    .detail-meta { color: var(--text-2); margin-bottom: 24px; font-size: 14px; font-family: 'DM Sans', sans-serif; }
+    .action-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+    
+    /* Lyrics */
+    .lyrics-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      white-space: pre-wrap;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 2;
+      color: var(--text-2);
+      max-height: 400px;
+      overflow-y: auto;
+      margin-bottom: 48px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 28px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary { background: white; color: #060608; }
+    .btn-primary:hover { transform: scale(1.04); background: #f0f0f0; }
+    .btn-ghost { 
+      background: rgba(255,255,255,0.06); 
+      color: white; 
+      border: 1px solid rgba(255,255,255,0.1); 
+    }
+    .btn-ghost:hover { 
+      border-color: rgba(168,85,247,0.5); 
+      background: rgba(255,255,255,0.1);
+    }
+    .btn-download { padding: 8px 16px; font-size: 12px; }
+
+    /* Audio Player */
+    .player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
+      background: rgba(8,8,12,0.85);
+      backdrop-filter: blur(40px) saturate(200%);
+      -webkit-backdrop-filter: blur(40px) saturate(200%);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 0 24px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .player-info { display: flex; align-items: center; gap: 12px; min-width: 200px; width: 30%; }
+    .player-cover { 
+      width: 44px; 
+      height: 44px; 
+      border-radius: 8px; 
+      object-fit: cover; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5); 
+    }
+    .player-meta { flex: 1; overflow: hidden; }
+    .player-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-artist { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .player-controls { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; max-width: 600px; width: 40%; }
+    .controls-buttons { display: flex; align-items: center; gap: 20px; }
+    .ctrl-btn { background: none; border: none; cursor: pointer; padding: 8px; color: var(--text-2); transition: 0.2s; display: flex; align-items: center; }
+    .ctrl-btn:hover { color: var(--text); }
+    .play-btn { width: 32px; height: 32px; border-radius: 50%; background: white; color: black; display: flex; align-items: center; justify-content: center; }
+    .play-btn:hover { transform: scale(1.1); background: #f0f0f0; }
+    
+    .progress-container { display: flex; align-items: center; gap: 12px; width: 100%; }
+    .time { font-size: 11px; color: var(--text-2); min-width: 40px; text-align: center; font-family: 'DM Sans', sans-serif; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: 0.2s;
+      opacity: 0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: none;
+      opacity: 0;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:active::-webkit-slider-thumb { opacity: 1; }
+    input[type="range"]:hover::-moz-range-thumb, input[type="range"]:active::-moz-range-thumb { opacity: 1; }
+
+    .player-right { display: flex; align-items: center; gap: 12px; width: 30%; justify-content: flex-end; }
+    
+    /* Toast */
+    .toast-container { 
+      position: fixed; 
+      bottom: 90px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      z-index: 1000; 
+      display: flex; 
+      flex-direction: column-reverse; 
+      gap: 8px; 
+      align-items: center; 
+      pointer-events: none;
+    }
+    .toast {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 10px 20px;
+      border-radius: 100px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      min-width: 200px;
+      text-align: center;
+      animation: toastFade 3s ease forwards;
+    }
+    @keyframes toastFade { 
+      0% { opacity: 0; transform: translateY(20px); } 
+      10% { opacity: 1; transform: translateY(0); } 
+      90% { opacity: 1; transform: translateY(0); } 
+      100% { opacity: 0; transform: translateY(20px); } 
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero { padding: 60px 0 40px; }
+      .hero h1 { font-size: clamp(36px, 8vw, 80px); }
+      .detail-container { margin: 0; }
+      .detail-card { border-radius: 0; padding: 24px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+      .player { height: 64px; padding: 0 16px; gap: 12px; }
+      .player-info { width: auto; flex: 1; min-width: 0; }
+      .player-controls { display: none; }
+      .player-right { display: none; }
+      .card, .skeleton-card { min-width: 150px; width: 150px; }
+    }
+    @media (max-width: 480px) {
+      .search-bar { display: none; } /* Hide desktop search on mobile, use hero search */
+    }
+  </style>
+</head>
+<body>
+  <div class="blob-3"></div>
+
+  <!-- Navbar -->
+  <nav>
+    <div class="container nav-content">
+      <div class="logo" onclick="navigateTo('/')">Airbeats</div>
+      <div class="search-bar">
+        <input type="text" class="search-input" id="nav-search" placeholder="Search songs, artists..." oninput="handleSearchInput(event)" />
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="app" class="container"></main>
+
+  <!-- Audio Player -->
+  <div class="player" id="player" style="display: none;">
+    <div class="player-info">
+      <img id="p-cover" class="player-cover" src="" alt="Cover" />
+      <div class="player-meta">
+        <div id="p-title" class="player-title">Not Playing</div>
+        <div id="p-artist" class="player-artist">-</div>
+      </div>
+    </div>
+    <div class="player-controls">
+      <div class="controls-buttons">
+        <button class="ctrl-btn" onclick="prevTrack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="ctrl-btn play-btn" id="play-btn" onclick="togglePlay()">
+          <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="ctrl-btn" onclick="nextTrack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+      <div class="progress-container">
+        <span class="time" id="current-time">0:00</span>
+        <input type="range" id="seek-bar" value="0" max="100" oninput="seek()" />
+        <span class="time" id="duration">0:00</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--text-2)"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+      <input type="range" id="volume-bar" min="0" max="100" value="100" oninput="setVolume(this.value)" style="max-width: 100px;" />
+    </div>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="audio" ontimeupdate="updateProgress()" onended="nextTrack()"></audio>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+    // --- STATE ---
+    let queue = [];
+    let currentIndex = -1;
+    let isPlaying = false;
+    let debounceTimer;
+
+    // --- API HELPERS ---
+    const API = {
+      get: async (endpoint, params) => {
+        const url = new URL(`/api/${endpoint}`, window.location.origin);
+        if (params) Object.keys(params).forEach(k => url.searchParams.append(k, params[k]));
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || "API Error");
+        return data.data;
+      }
+    };
+
+    // --- ROUTING ---
+    const app = document.getElementById('app');
+
+    function navigateTo(path) {
+      window.location.hash = path;
+      router();
+    }
+
+    function router() {
+      const hash = window.location.hash.slice(1) || '/';
+      const parts = hash.split('/');
+      
+      if (hash === '/' || hash === '') return renderHome();
+      if (parts[1] === 'search') return renderSearch(parts[2] || '');
+      if (parts[1] === 'song') return renderSongDetail(parts[2]);
+      if (parts[1] === 'album') return renderAlbum(parts[2]);
+      if (parts[1] === 'artist') return renderArtist(parts[2]);
+      
+      renderHome();
+    }
+
+    window.addEventListener('hashchange', router);
+
+    // --- TOAST ---
+    function toast(msg) {
+      const container = document.getElementById('toasts');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerText = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // --- HELPERS ---
+    function getBestImage(images) {
+      if (!images || images.length === 0) return 'https://via.placeholder.com/500?text=Airbeats';
+      return images.find(i => i.quality === '500x500')?.url || images[images.length - 1].url;
+    }
+
+    function getDownloadUrl(urls, quality) {
+      // API usually returns [96kbps, 160kbps, 320kbps] in downloadUrl array
+      if (!urls || urls.length === 0) return null;
+      if (quality === '320kbps') return urls[urls.length - 1]?.url;
+      if (quality === '160kbps') return urls[Math.min(1, urls.length - 1)]?.url;
+      return urls[0]?.url; // 96kbps
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function skeletonGrid(n=6) {
+      return Array(n).fill().map(() => `
+        <div class="skeleton-card">
+          <div class="skeleton skeleton-img"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line" style="width:50%"></div>
+        </div>
+      `).join('');
+    }
+
+    // --- HOME PAGE ---
+    async function renderHome() {
+      app.innerHTML = `
+        <section class="hero">
+          <h1 class="hero-font">Music for <span class="grad-text">everyone.</span></h1>
+          <p>Stream and download high-quality music. Powered by Airbeats API.</p>
+          <div class="hero-search">
+            <input type="text" class="search-input" id="hero-search" placeholder="What do you want to listen to?" oninput="handleSearchInput(event)" />
+            <div class="search-history" id="history-chips"></div>
+          </div>
+        </section>
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">Trending Now</h2>
+            <span class="browse-all">Browse all →</span>
+          </div>
+          <div class="scroll-row" id="trending-row">${skeletonGrid()}</div>
+        </section>
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">Top Songs</h2>
+            <span class="browse-all">Browse all →</span>
+          </div>
+          <div class="grid" id="top-grid">${skeletonGrid(12)}</div>
+        </section>
+      `;
+      
+      renderHistoryChips();
+
+      try {
+        const data = await API.get('search', { query: 'top hits 2024', type: 'songs', limit: '20' });
+        const html = data.results.map(s => songCard(s)).join('');
+        document.getElementById('trending-row').innerHTML = html;
+        document.getElementById('top-grid').innerHTML = html;
+      } catch (e) {
+        toast("Failed to load home data");
+      }
+    }
+
+    function renderHistoryChips() {
+      const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+      const container = document.getElementById('history-chips');
+      if (container) {
+        container.innerHTML = history.slice(0, 5).map(h => `
+          <div class="history-chip" onclick="navigateTo('/search/${encodeURIComponent(h)}')">${h} <span class="chip-close">×</span></div>
+        `).join('');
+      }
+    }
+
+    function songCard(song) {
+      const img = getBestImage(song.image);
+      const artist = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+      return `
+        <div class="card" onclick="navigateTo('/song/${song.id}')">
+          <div class="card-img-wrap">
+            <img src="${img}" loading="lazy" alt="${song.name}" />
+            <div class="rating-badge">★ 4.8</div>
+            <div class="play-overlay" onclick="event.stopPropagation(); playSongFromObj('${song.id}', '${song.name.replace(/'/g, "\\'")}', '${artist.replace(/'/g, "\\'")}', '${img}', '${song.downloadUrl?.[song.downloadUrl.length-1]?.url}')">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">${song.name}</div>
+            <div class="card-subtitle">${artist}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- SEARCH ---
+    function handleSearchInput(e) {
+      clearTimeout(debounceTimer);
+      const val = e.target.value.trim();
+      if (!val) return;
+      
+      debounceTimer = setTimeout(() => {
+        // Save to history
+        let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+        history = [val, ...history.filter(h => h !== val)].slice(0, 10);
+        localStorage.setItem('searchHistory', JSON.stringify(history));
+        
+        navigateTo(`/search/${encodeURIComponent(val)}`);
+      }, 400);
+    }
+
+    async function renderSearch(query) {
+      const q = decodeURIComponent(query);
+      app.innerHTML = `
+        <section class="section" style="padding-top: 40px;">
+          <div class="section-header">
+            <h2 class="section-title">Results for "${q}"</h2>
+            <span class="browse-all">Browse all →</span>
+          </div>
+          <div class="grid" id="search-grid">${skeletonGrid(12)}</div>
+        </section>
+      `;
+
+      try {
+        const data = await API.get('search', { query: q, type: 'songs', limit: '40' });
+        const html = data.results.length > 0 ? data.results.map(s => songCard(s)).join('') : '<p>No songs found.</p>';
+        document.getElementById('search-grid').innerHTML = html;
+      } catch (e) {
+        toast("Search failed");
+        document.getElementById('search-grid').innerHTML = '<p>Error loading results.</p>';
+      }
+    }
+
+    // --- SONG DETAIL ---
+    async function renderSongDetail(id) {
+      app.innerHTML = `<div class="section" style="padding-top:40px;">${skeletonGrid(1)}</div>`;
+      
+      try {
+        const song = await API.get('song', { id });
+        const img = getBestImage(song.image);
+        const artist = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+        const dlUrls = song.downloadUrl || [];
+
+        // Set up queue with suggestions
+        try {
+          const sugg = await API.get('suggestions', { id });
+          queue = [song, ...sugg.results];
+        } catch {
+          queue = [song];
+        }
+        currentIndex = 0;
+
+        app.innerHTML = `
+          <div class="detail-bg" style="background-image: url('${img}');"></div>
+          <section class="detail-container">
+            <div class="detail-card">
+              <img src="${img}" class="detail-cover" />
+              <div class="detail-info">
+                <div class="detail-artist">${artist}</div>
+                <h1>${song.name}</h1>
+                <div class="detail-meta">${song.year || ''} • ${formatTime(song.duration)}</div>
+                <div class="action-row">
+                  <button class="btn btn-primary" onclick="playFromQueue(0)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Play
+                  </button>
+                  <button class="btn btn-ghost btn-download" onclick="downloadSong('${song.name}', '${artist}', '96kbps', '${getDownloadUrl(dlUrls, '96kbps')}')">96kbps</button>
+                  <button class="btn btn-ghost btn-download" onclick="downloadSong('${song.name}', '${artist}', '160kbps', '${getDownloadUrl(dlUrls, '160kbps')}')">160kbps</button>
+                  <button class="btn btn-ghost btn-download" onclick="downloadSong('${song.name}', '${artist}', '320kbps', '${getDownloadUrl(dlUrls, '320kbps')}')">320kbps</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-header"><h2 class="section-title">Lyrics</h2></div>
+            <div class="lyrics-box" id="lyrics-box">Loading lyrics...</div>
+          </section>
+
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">Suggestions</h2>
+              <span class="browse-all">Browse all →</span>
+            </div>
+            <div class="scroll-row" id="sugg-row">${skeletonGrid()}</div>
+          </section>
+        `;
+
+        // Render Suggestions
+        const suggHtml = queue.slice(1).map(s => songCard(s)).join('');
+        document.getElementById('sugg-row').innerHTML = suggHtml || '<p>No suggestions</p>';
+
+        // Fetch Lyrics
+        try {
+          const lData = await API.get('lyrics', { id });
+          document.getElementById('lyrics-box').innerText = lData.lyrics || "Lyrics not available.";
+        } catch {
+          document.getElementById('lyrics-box').innerText = "Lyrics not available.";
+        }
+
+      } catch(e) {
+        toast("Song not found");
+        navigateTo('/');
+      }
+    }
+
+    // --- DOWNLOAD ---
+    async function downloadSong(name, artist, quality, url) {
+      if (!url) { toast("Download URL not available"); return; }
+      toast(`Download started: ${name} (${quality})`);
+      
+      try {
+        const proxyUrl = `/api/download?url=${encodeURIComponent(url)}`;
+        const res = await fetch(proxyUrl);
+        if (!res.ok) throw new Error('Network response was not ok');
+        
+        const blob = await res.blob();
+        const href = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = `${name} - ${artist} (${quality}).mp3`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(href);
+        toast("Download complete!");
+      } catch (err) {
+        toast("Download failed");
+      }
+    }
+
+    // --- AUDIO PLAYER LOGIC ---
+    const audio = document.getElementById('audio');
+    const player = document.getElementById('player');
+
+    function playSongFromObj(id, name, artist, img, url) {
+      // Rebuild queue context if needed, but for quick play we just inject
+      // If on home/search, queue is just this one song to keep it simple
+      // If on detail page, queue is already set
+      const exists = queue.findIndex(s => s.id === id);
+      if (exists !== -1) {
+        currentIndex = exists;
+      } else {
+        queue = [{ id, name, artists: { primary: [{ name: artist }] }, image: [{ url: img }], downloadUrl: [{ url }] }];
+        currentIndex = 0;
+      }
+      playCurrent();
+    }
+
+    function playFromQueue(index) {
+      currentIndex = index;
+      playCurrent();
+    }
+
+    function playCurrent() {
+      if (!queue[currentIndex]) return;
+      const s = queue[currentIndex];
+      const img = getBestImage(s.image);
+      const artist = s.artists?.primary?.[0]?.name || 'Unknown Artist';
+      const url = s.downloadUrl?.[s.downloadUrl.length - 1]?.url;
+
+      if (!url) { toast("Audio URL missing"); return; }
+
+      document.getElementById('p-cover').src = img;
+      document.getElementById('p-title').innerText = s.name;
+      document.getElementById('p-artist').innerText = artist;
+      
+      audio.src = url;
+      audio.play();
+      isPlaying = true;
+      player.style.display = 'flex';
+      updatePlayIcon();
+    }
+
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play();
+        isPlaying = true;
+      } else {
+        audio.pause();
+        isPlaying = false;
+      }
+      updatePlayIcon();
+    }
+
+    function updatePlayIcon() {
+      const icon = document.getElementById('play-icon');
+      if (isPlaying) {
+        icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      } else {
+        icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    }
+
+    function nextTrack() {
+      if (currentIndex < queue.length - 1) {
+        currentIndex++;
+        playCurrent();
+      }
+    }
+
+    function prevTrack() {
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+      } else if (currentIndex > 0) {
+        currentIndex--;
+        playCurrent();
+      }
+    }
+
+    function updateProgress() {
+      const seek = document.getElementById('seek-bar');
+      const val = (audio.currentTime / audio.duration) * 100 || 0;
+      seek.value = val;
+      document.getElementById('current-time').innerText = formatTime(audio.currentTime);
+      document.getElementById('duration').innerText = formatTime(audio.duration);
+    }
+
+    function seek() {
+      const val = document.getElementById('seek-bar').value;
+      audio.currentTime = (val / 100) * audio.duration;
+    }
+
+    function setVolume(vol) {
+      audio.volume = vol / 100;
+    }
+
+    // Init
+    window.addEventListener('load', router);
+  </script>
+</body>
+</html>
